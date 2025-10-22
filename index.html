@@ -1,0 +1,2809 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>El Mensaje del Insomne</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Courier New', monospace;
+        }
+        
+        body {
+            background-color: #0a0a0a;
+            color: #00ff00;
+            min-height: 100vh;
+            padding: 20px;
+            line-height: 1.6;
+            cursor: none;
+        }
+        
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            border: 1px solid #00ff00;
+            padding: 20px;
+            background: #001100;
+            position: relative;
+        }
+        
+        h1 {
+            text-align: center;
+            margin-bottom: 30px;
+            font-size: 1.8rem;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            cursor: pointer;
+            transition: all 0.3s;
+            user-select: none;
+        }
+        
+        h1:hover {
+            color: #ff00ff;
+            text-shadow: 0 0 10px #ff00ff;
+        }
+        
+        h1.secreto-activo {
+            animation: titulo-parpadeo 0.5s infinite;
+        }
+        
+        @keyframes titulo-parpadeo {
+            0% { color: #00ff00; }
+            50% { color: #ff00ff; }
+            100% { color: #00ff00; }
+        }
+        
+        .lock {
+            border: 1px solid #00ff00;
+            margin: 20px 0;
+            padding: 15px;
+            background: #002200;
+            transition: all 0.5s;
+        }
+        
+        .lock.cambiando {
+            border-color: #ff00ff;
+            background: #330033;
+        }
+        
+        .lock.corrompido {
+            border-color: #ff4444;
+            background: #330000;
+            animation: glitch 0.3s infinite;
+        }
+        
+        @keyframes glitch {
+            0% { transform: translate(0); }
+            20% { transform: translate(-2px, 2px); }
+            40% { transform: translate(-2px, -2px); }
+            60% { transform: translate(2px, 2px); }
+            80% { transform: translate(2px, -2px); }
+            100% { transform: translate(0); }
+        }
+        
+        .lock-title {
+            font-weight: bold;
+            margin-bottom: 10px;
+            color: #00cc00;
+        }
+        
+        .puzzle {
+            margin: 15px 0;
+            padding: 10px;
+            border-left: 3px solid #00ff00;
+            background: #001a00;
+            transition: all 0.5s;
+        }
+        
+        .answer-input {
+            background: #000;
+            color: #00ff00;
+            border: 1px solid #00ff00;
+            padding: 8px;
+            margin: 5px 0;
+            width: 200px;
+            font-family: 'Courier New', monospace;
+        }
+        
+        .btn {
+            background: #003300;
+            color: #00ff00;
+            border: 1px solid #00ff00;
+            padding: 8px 15px;
+            margin: 5px;
+            cursor: pointer;
+            font-family: 'Courier New', monospace;
+            transition: all 0.3s;
+        }
+        
+        .btn:hover {
+            background: #004400;
+        }
+        
+        .hidden {
+            display: none;
+        }
+        
+        .message {
+            margin: 10px 0;
+            padding: 10px;
+            border: 1px solid #ff0000;
+            background: #330000;
+            color: #ff6666;
+        }
+        
+        .success {
+            border-color: #00ff00;
+            background: #003300;
+            color: #00ff00;
+        }
+        
+        .pista {
+            border: 1px solid #ff9900;
+            background: #332200;
+            color: #ffcc00;
+            padding: 5px;
+            margin: 5px 0;
+            font-size: 0.9rem;
+        }
+        
+        .pistas-container {
+            margin: 20px 0;
+            padding: 10px;
+            border: 1px solid #00ff00;
+            background: #001a00;
+        }
+        
+        .virus-trap {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: #000;
+            color: #ff0000;
+            z-index: 9999;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            font-size: 1.5rem;
+            text-align: center;
+        }
+        
+        .progress-bar {
+            width: 80%;
+            height: 20px;
+            background: #330000;
+            border: 1px solid #ff0000;
+            margin: 20px 0;
+        }
+        
+        .progress {
+            height: 100%;
+            background: #ff0000;
+            width: 0%;
+        }
+        
+        .secret-panel {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: #001100;
+            border: 2px solid #ff00ff;
+            padding: 20px;
+            z-index: 1000;
+            width: 400px;
+            text-align: center;
+            box-shadow: 0 0 20px #ff00ff;
+        }
+
+        .secret-panel-maestro {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: #1a0000;
+            border: 3px solid #ff0000;
+            padding: 25px;
+            z-index: 1001;
+            width: 650px;
+            max-height: 85vh;
+            overflow-y: auto;
+            box-shadow: 0 0 40px #ff0000;
+            border-radius: 10px;
+        }
+        
+        .secret-panel h3 {
+            color: #ff00ff;
+            margin-bottom: 15px;
+        }
+
+        .secret-panel-maestro h3 {
+            color: #ff0000;
+            margin-bottom: 20px;
+            text-align: center;
+            text-shadow: 0 0 10px #ff0000;
+            font-size: 1.4rem;
+        }
+        
+        .secret-input {
+            background: #000;
+            color: #ff00ff;
+            border: 1px solid #ff00ff;
+            padding: 8px;
+            margin: 10px 0;
+            width: 100%;
+            font-family: 'Courier New', monospace;
+        }
+        
+        /* CURSOR MEJORADO - MÁS VISIBLE */
+        .cursor {
+            position: fixed;
+            width: 22px;
+            height: 22px;
+            background: #00ff00;
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 9999;
+            mix-blend-mode: difference;
+            border: 2px solid #ffffff;
+            box-shadow: 0 0 10px #00ff00, 0 0 20px #00ff00;
+            animation: pulse-cursor 1.5s infinite;
+        }
+
+        @keyframes pulse-cursor {
+            0% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(1.2); opacity: 0.8; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        
+        .comando-secreto {
+            position: fixed;
+            bottom: 10px;
+            right: 10px;
+            color: #003300;
+            font-size: 0.8rem;
+            user-select: none;
+        }
+        
+        .sala-trampa {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: #1a0000;
+            color: #ff4444;
+            z-index: 9998;
+            display: none;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            padding: 20px;
+        }
+        
+        .sala-trampa.activa {
+            display: flex;
+        }
+        
+        .sala-trampa .lock {
+            border-color: #ff4444;
+            background: #330000;
+            max-width: 500px;
+            width: 90%;
+        }
+        
+        .sala-trampa .lock-title {
+            color: #ff6666;
+        }
+        
+        .sala-trampa .puzzle {
+            border-left-color: #ff4444;
+            background: #220000;
+        }
+        
+        .sala-trampa .answer-input {
+            border-color: #ff4444;
+            color: #ff6666;
+        }
+        
+        .sala-trampa .btn {
+            border-color: #ff4444;
+            background: #550000;
+            color: #ff6666;
+        }
+        
+        .contador-trampa {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            font-size: 1.2rem;
+            color: #ff4444;
+            background: #330000;
+            padding: 10px;
+            border: 1px solid #ff4444;
+        }
+        
+        .reloj-al-azar {
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            font-size: 1.2rem;
+            color: #00ff00;
+            background: #001100;
+            padding: 10px;
+            border: 1px solid #00ff00;
+            font-family: 'Courier New', monospace;
+            transition: all 0.5s;
+        }
+        
+        .reloj-al-azar.funcional {
+            color: #ff00ff;
+            border-color: #ff00ff;
+            animation: titulo-parpadeo 2s infinite;
+        }
+        
+        .errores-container {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            display: flex;
+            gap: 5px;
+        }
+        
+        .error {
+            width: 15px;
+            height: 15px;
+            background: #330000;
+            border: 1px solid #ff0000;
+            border-radius: 50%;
+        }
+        
+        .error.activo {
+            background: #ff0000;
+        }
+        
+        /* Minijuegos */
+        .minijuego-memoria {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+            margin: 15px 0;
+        }
+        
+        .carta-memoria {
+            width: 60px;
+            height: 60px;
+            background: #003300;
+            border: 1px solid #00ff00;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            font-size: 1.2rem;
+            transition: all 0.3s;
+        }
+        
+        .carta-memoria.volteada {
+            background: #006600;
+            transform: rotateY(180deg);
+        }
+        
+        .carta-memoria.encontrada {
+            background: #00aa00;
+            border-color: #00ff00;
+        }
+        
+        .juego-logico {
+            margin: 15px 0;
+            padding: 15px;
+            border: 1px solid #00ff00;
+            background: #002200;
+        }
+        
+        .secuencia-numeros {
+            display: flex;
+            gap: 10px;
+            margin: 10px 0;
+            justify-content: center;
+        }
+        
+        .numero-secuencia {
+            width: 40px;
+            height: 40px;
+            border: 1px solid #00ff00;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+        }
+        
+        .numero-secuencia.seleccionado {
+            background: #00ff00;
+            color: #000;
+        }
+        
+        .mensaje-cambiante {
+            position: fixed;
+            bottom: 10px;
+            left: 10px;
+            color: #003300;
+            font-size: 0.7rem;
+            opacity: 0.3;
+            transition: all 0.5s;
+        }
+        
+        .mensaje-cambiante.visible {
+            opacity: 1;
+            color: #ff00ff;
+        }
+
+        /* Nuevos estilos para mejoras */
+        .modal-dificultad, .modal-minijuego, .modal-estadisticas, .modal-insomne, .modal-ranking {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: rgba(0, 0, 0, 0.95);
+            z-index: 10000;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            /* MEJOR CONTRASTE - BORDE BLANCO */
+            border: 1px solid #ffffff !important;
+        }
+
+        .contenido-dificultad, .minijuego-intermedio, .contenido-estadisticas, .contenido-insomne, .contenido-ranking {
+            background: linear-gradient(135deg, #1a001a, #330033);
+            border: 3px solid #ff00ff;
+            padding: 30px;
+            max-width: 500px;
+            text-align: center;
+            box-shadow: 0 0 30px #ff00ff;
+            border-radius: 10px;
+            /* MEJOR CONTRASTE */
+            border: 1px solid #ffffff !important;
+        }
+
+        .contenido-ranking {
+            max-width: 90%;
+            max-height: 90vh;
+            overflow-y: auto;
+            background: #001100;
+            border: 2px solid #00ff00;
+        }
+
+        .pregunta-dificultad {
+            font-style: italic;
+            color: #ff99ff;
+            margin: 20px 0;
+            font-size: 1.1rem;
+        }
+
+        .opciones-dificultad button {
+            background: #330033;
+            color: #ff00ff;
+            border: 1px solid #ff00ff;
+            padding: 15px;
+            margin: 10px;
+            width: 200px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .opciones-dificultad button:hover {
+            background: #550055;
+            transform: scale(1.05);
+        }
+
+        .secuencia-minijuego, .codigo-binario {
+            font-size: 2rem;
+            margin: 20px 0;
+            padding: 15px;
+            background: #000;
+            border: 1px solid #00ff00;
+            border-radius: 5px;
+            font-family: 'Courier New', monospace;
+        }
+
+        .minijuego-intermedio h4 {
+            color: #00ff00;
+            margin-bottom: 15px;
+        }
+
+        .header-insomne {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .hora-insomne {
+            background: #ff00ff;
+            color: #000;
+            padding: 5px 10px;
+            border-radius: 5px;
+            font-weight: bold;
+            font-family: 'Courier New', monospace;
+        }
+
+        .dialogo-insomne {
+            font-style: italic;
+            color: #ff99ff;
+            margin: 15px 0;
+            font-size: 1.1rem;
+        }
+
+        .secuencia-insomne {
+            font-size: 2rem;
+            margin: 20px 0;
+            letter-spacing: 10px;
+            background: #000;
+            padding: 15px;
+            border-radius: 5px;
+            border: 1px solid #ff00ff;
+        }
+
+        .contador-insomne {
+            font-size: 3rem;
+            color: #ff00ff;
+            margin: 10px 0;
+            font-weight: bold;
+        }
+
+        .tiempo-limitado {
+            color: #ff4444;
+            font-weight: bold;
+        }
+
+        .advertencia-insomne {
+            margin-top: 20px;
+            color: #666;
+            font-size: 0.8rem;
+        }
+
+        @keyframes parpadeoInsomne {
+            0% { filter: brightness(1); }
+            50% { filter: brightness(1.3) hue-rotate(90deg); }
+            100% { filter: brightness(1); }
+        }
+
+        .contenido-insomne h3 {
+            animation: temblorInsomne 2s infinite;
+        }
+
+        @keyframes temblorInsomne {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-2px); }
+            75% { transform: translateX(2px); }
+        }
+
+        .btn-emergencia {
+            background: #ff0000;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            margin: 10px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        /* Estilos para panel maestro */
+        .grid-comandos {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+            margin: 15px 0;
+        }
+        
+        .btn-test {
+            background: #330000;
+            color: #ff6666;
+            border: 1px solid #ff4444;
+            padding: 12px 8px;
+            cursor: pointer;
+            font-size: 0.8rem;
+            transition: all 0.3s;
+            border-radius: 5px;
+            text-align: center;
+        }
+        
+        .btn-test:hover {
+            background: #550000;
+            color: #ff9999;
+            transform: scale(1.05);
+            box-shadow: 0 0 10px #ff0000;
+        }
+        
+        .seccion-panel {
+            margin: 20px 0;
+            padding: 15px;
+            border: 1px solid #ff4444;
+            border-radius: 8px;
+            background: #220000;
+        }
+        
+        .seccion-panel h4 {
+            color: #ff4444;
+            margin-bottom: 12px;
+            text-align: center;
+            font-size: 1.1rem;
+        }
+
+        /* ESTILOS PARA EL RANKING */
+        .tabla-container {
+            margin: 20px 0;
+            overflow-x: auto;
+        }
+
+        .tabla-ranking {
+            width: 100%;
+            border-collapse: collapse;
+            background: #000;
+            font-size: 0.9rem;
+        }
+
+        .tabla-ranking th {
+            background: #003300;
+            color: #00ff00;
+            padding: 12px 8px;
+            border: 1px solid #00ff00;
+            text-align: left;
+            font-weight: bold;
+            position: sticky;
+            top: 0;
+        }
+
+        .tabla-ranking td {
+            padding: 10px 8px;
+            border: 1px solid #00ff00;
+            text-align: left;
+        }
+
+        .fila-top-1 {
+            background: linear-gradient(135deg, #332200, #665500) !important;
+            color: #ffcc00 !important;
+            font-weight: bold;
+        }
+
+        .fila-top-2 {
+            background: linear-gradient(135deg, #333333, #666666) !important;
+            color: #cccccc !important;
+            font-weight: bold;
+        }
+
+        .fila-top-3 {
+            background: linear-gradient(135deg, #331100, #663300) !important;
+            color: #cc6600 !important;
+            font-weight: bold;
+        }
+
+        .tabla-ranking tr:nth-child(even):not(.fila-top-1):not(.fila-top-2):not(.fila-top-3) {
+            background: #001a00;
+        }
+
+        .tabla-ranking tr:hover {
+            background: #004400 !important;
+            transition: all 0.3s;
+        }
+
+        .nombre-jugador {
+            font-weight: bold;
+            color: #00ff00;
+        }
+
+        .puntuacion {
+            font-weight: bold;
+            color: #ffff00;
+        }
+
+        .texto-peligro {
+            color: #ff4444 !important;
+            font-weight: bold;
+        }
+
+        .texto-exito {
+            color: #00ff00 !important;
+            font-weight: bold;
+        }
+
+        .dificultad.dificil {
+            color: #ff4444 !important;
+            font-weight: bold;
+        }
+
+        .dificultad.normal {
+            color: #00ff00 !important;
+        }
+
+        .fecha {
+            font-size: 0.8rem;
+            color: #888;
+        }
+
+        .sin-datos {
+            text-align: center;
+            color: #666;
+            font-style: italic;
+            padding: 40px;
+        }
+
+        .controles-ranking, .controles-estadisticas {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .btn-peligro {
+            background: #330000 !important;
+            border-color: #ff0000 !important;
+            color: #ff6666 !important;
+        }
+
+        .btn-peligro:hover {
+            background: #550000 !important;
+        }
+
+        /* ===== RESPONSIVE PARA MÓVILES ===== */
+        @media (max-width: 768px) {
+            body {
+                padding: 10px;
+                font-size: 14px;
+                cursor: default;
+            }
+            
+            .container {
+                max-width: 100%;
+                padding: 15px;
+                margin: 0;
+                border-width: 2px;
+            }
+            
+            h1 {
+                font-size: 1.4rem;
+                letter-spacing: 1px;
+                margin-bottom: 20px;
+            }
+            
+            .lock {
+                padding: 12px;
+                margin: 15px 0;
+            }
+            
+            .answer-input {
+                width: 100% !important;
+                font-size: 16px;
+                padding: 12px;
+                margin: 8px 0;
+            }
+            
+            .btn {
+                width: 100%;
+                padding: 12px;
+                margin: 5px 0;
+                font-size: 16px;
+            }
+            
+            /* Ocultar cursor personalizado en móvil */
+            .cursor {
+                display: none;
+            }
+            
+            .comando-secreto {
+                display: none;
+            }
+            
+            /* Modales responsive */
+            .secret-panel,
+            .secret-panel-maestro {
+                width: 95% !important;
+                left: 2.5% !important;
+                transform: translate(0, -50%) !important;
+                padding: 20px 15px;
+                max-height: 90vh;
+                overflow-y: auto;
+            }
+            
+            .secret-panel-maestro {
+                width: 98% !important;
+                left: 1% !important;
+            }
+            
+            /* Grid responsive */
+            .grid-comandos {
+                grid-template-columns: 1fr !important;
+                gap: 8px;
+            }
+            
+            .btn-test {
+                padding: 15px 10px;
+                font-size: 0.9rem;
+            }
+            
+            /* Tablas responsive */
+            .tabla-container {
+                font-size: 0.7rem;
+            }
+            
+            .tabla-ranking th,
+            .tabla-ranking td {
+                padding: 6px 3px;
+            }
+            
+            /* Minijuegos responsive */
+            .minijuego-memoria {
+                grid-template-columns: repeat(3, 1fr);
+                gap: 8px;
+            }
+            
+            .carta-memoria {
+                width: 50px;
+                height: 50px;
+                font-size: 1rem;
+            }
+            
+            .secuencia-numeros {
+                flex-wrap: wrap;
+                gap: 5px;
+            }
+            
+            .numero-secuencia {
+                width: 35px;
+                height: 35px;
+                font-size: 0.9rem;
+            }
+            
+            /* Ajustes de texto */
+            .pista {
+                font-size: 0.8rem;
+                padding: 8px;
+            }
+            
+            .lock-title {
+                font-size: 0.9rem;
+            }
+            
+            /* Reloj y contadores */
+            .reloj-al-azar {
+                top: 10px;
+                left: 10px;
+                font-size: 1rem;
+                padding: 8px;
+            }
+            
+            .errores-container {
+                top: 10px;
+                right: 10px;
+            }
+            
+            /* Mensajes emergentes */
+            .mensaje-cambiante {
+                bottom: 5px;
+                left: 5px;
+                font-size: 0.6rem;
+            }
+            
+            /* Contenido de modales */
+            .contenido-dificultad,
+            .minijuego-intermedio,
+            .contenido-estadisticas,
+            .contenido-insomne,
+            .contenido-ranking {
+                padding: 20px 15px;
+                margin: 10px;
+                max-width: 95%;
+            }
+            
+            .secuencia-minijuego,
+            .codigo-binario {
+                font-size: 1.5rem;
+                padding: 10px;
+            }
+            
+            .contador-insomne {
+                font-size: 2.5rem;
+            }
+            
+            /* Header responsive */
+            .header-insomne {
+                flex-direction: column;
+                gap: 10px;
+            }
+            
+            /* Botones en fila para controles */
+            .controles-ranking,
+            .controles-estadisticas {
+                flex-direction: column;
+                gap: 10px;
+            }
+            
+            .controles-ranking .btn,
+            .controles-estadisticas .btn {
+                width: 100%;
+            }
+            
+            .contenido-ranking {
+                padding: 15px;
+                max-width: 98%;
+            }
+            
+            .grid-comandos {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* ===== MEJORAS ESPECÍFICAS PARA MÓVILES MUY PEQUEÑOS ===== */
+        @media (max-width: 480px) {
+            body {
+                padding: 5px;
+                font-size: 13px;
+            }
+            
+            .container {
+                padding: 10px;
+                border-width: 1px;
+            }
+            
+            h1 {
+                font-size: 1.2rem;
+                margin-bottom: 15px;
+            }
+            
+            .lock {
+                padding: 10px;
+                margin: 10px 0;
+            }
+            
+            .pistas-container {
+                padding: 8px;
+                margin: 15px 0;
+            }
+            
+            .minijuego-memoria {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            
+            .carta-memoria {
+                width: 45px;
+                height: 45px;
+            }
+            
+            .secuencia-numeros {
+                justify-content: center;
+            }
+            
+            .numero-secuencia {
+                width: 30px;
+                height: 30px;
+                font-size: 0.8rem;
+            }
+            
+            /* Ocultar elementos menos importantes en móvil */
+            .comando-secreto,
+            .mensaje-cambiante {
+                display: none;
+            }
+        }
+
+        /* ===== MEJORAS DE USABILIDAD TÁCTIL ===== */
+        @media (hover: none) and (pointer: coarse) {
+            .btn {
+                min-height: 44px;
+            }
+            
+            .carta-memoria,
+            .numero-secuencia {
+                min-height: 44px;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+            }
+            
+            /* Efectos hover desactivados en táctil */
+            .btn:hover {
+                transform: none;
+                background: #003300;
+            }
+            
+            h1:hover {
+                color: #00ff00;
+                text-shadow: none;
+            }
+        }
+
+        /* ===== ORIENTACIÓN HORIZONTAL ===== */
+        @media (max-width: 768px) and (orientation: landscape) {
+            .secret-panel,
+            .secret-panel-maestro {
+                max-height: 85vh;
+            }
+            
+            .contenido-ranking {
+                max-height: 80vh;
+            }
+            
+            .tabla-container {
+                max-height: 50vh;
+                overflow-y: auto;
+            }
+        }
+
+        /* ===== MEJORA DE CONTRASTE EN MÓVIL ===== */
+        @media (max-width: 768px) {
+            .lock {
+                border-width: 2px;
+            }
+            
+            .pista {
+                border-width: 2px;
+            }
+            
+            .message {
+                border-width: 2px;
+                padding: 12px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="cursor"></div>
+    <div class="comando-secreto">Presiona el título 3 veces</div>
+    <div class="reloj-al-azar" id="relojAlAzar">--:--</div>
+    <div class="mensaje-cambiante" id="mensajeCambiante">El tiempo cambia todo...</div>
+    <div class="errores-container" id="erroresContainer">
+        <div class="error"></div>
+        <div class="error"></div>
+        <div class="error"></div>
+    </div>
+    
+    <div class="sala-trampa" id="salaTrampa">
+        <!-- Se llena dinámicamente -->
+    </div>
+    
+    <div class="container" id="containerPrincipal">
+        <h1 id="tituloJuego">El Mensaje del Insomne</h1>
+        
+        <div class="pistas-container">
+            <h3>Pistas Obtenidas:</h3>
+            <div id="pistasList"></div>
+        </div>
+        
+        <div id="locksContainer"></div>
+        
+        <div id="resultMessage"></div>
+    </div>
+
+    <script>
+        // ===== CONFIGURACIÓN MEJORADA =====
+        const TOTAL_LOCKS = 10;
+        let completedLocks = new Set();
+        let currentLock = null;
+        let erroresTotales = 0;
+        const MAX_ERRORES = 3;
+        const pistas = {};
+        let tituloClicks = 0;
+        let panelSecretoActivo = false;
+        let panelMaestroActivo = false;
+        let temporizadorTrampa = null;
+        let tiempoRestanteTrampa = 300;
+        let temporizadoresCerraduras = {};
+        let consolaDesbloqueada = false;
+        let dificultadSeleccionada = 'normal';
+        let temporizadorCorrupcion = 120000; // 2 minutos
+        let probabilidadInsomne = 0.5;
+        let eventoInsomneActivado = false;
+        let relojMostrando1259 = false;
+        let puntajeInsomne = 0;
+        let tiempoInicio = Date.now();
+
+        // ===== CÓDIGO MAESTRO SECRETO =====
+        const CODIGO_MAESTRO = "DANTE23XVX";
+
+        // ===== SISTEMA DE RANKING =====
+        const sistemaRanking = {
+            jugadores: [],
+            
+            init: function() {
+                this.cargarRanking();
+            },
+            
+            cargarRanking: function() {
+                const rankingGuardado = localStorage.getItem('rankingInsomne');
+                if (rankingGuardado) {
+                    this.jugadores = JSON.parse(rankingGuardado);
+                }
+            },
+            
+            guardarResultado: function(nombreJugador, estadisticas) {
+                const resultado = {
+                    nombre: nombreJugador,
+                    fecha: new Date().toLocaleDateString('es-MX'),
+                    hora: new Date().toLocaleTimeString('es-MX'),
+                    cerraduras: estadisticas.cerradurasCompletadas,
+                    errores: estadisticas.erroresTotales,
+                    tiempo: estadisticas.tiempoTotal,
+                    insomne: estadisticas.puntajeInsomne,
+                    dificultad: estadisticas.dificultad,
+                    clasificacion: estadisticas.clasificacion,
+                    puntuacion: this.calcularPuntuacion(estadisticas)
+                };
+                
+                this.jugadores.push(resultado);
+                this.ordenarRanking();
+                this.guardarEnStorage();
+                
+                return resultado.puntuacion;
+            },
+            
+            calcularPuntuacion: function(estadisticas) {
+                let puntos = 0;
+                
+                puntos += estadisticas.cerradurasCompletadas * 100;
+                
+                if (estadisticas.cerradurasCompletadas === 9) {
+                    puntos += 500;
+                }
+                
+                puntos += estadisticas.puntajeInsomne * 75;
+                
+                puntos -= estadisticas.erroresTotales * 15;
+                
+                if (estadisticas.tiempoTotal < 20) puntos += 300;
+                else if (estadisticas.tiempoTotal < 30) puntos += 200;
+                else if (estadisticas.tiempoTotal < 45) puntos += 100;
+                
+                if (estadisticas.dificultad === 'dificil') puntos += 250;
+                
+                if (estadisticas.erroresTotales === 0) puntos += 200;
+                
+                return Math.max(0, puntos);
+            },
+            
+            ordenarRanking: function() {
+                this.jugadores.sort((a, b) => b.puntuacion - a.puntuacion);
+                
+                if (this.jugadores.length > 25) {
+                    this.jugadores = this.jugadores.slice(0, 25);
+                }
+            },
+            
+            guardarEnStorage: function() {
+                localStorage.setItem('rankingInsomne', JSON.stringify(this.jugadores));
+            },
+            
+            mostrarRanking: function() {
+                const modal = document.createElement('div');
+                modal.className = 'modal-ranking';
+                modal.innerHTML = this.generarHTMLRanking();
+                document.body.appendChild(modal);
+            },
+            
+            generarHTMLRanking: function() {
+                return `
+                    <div class="contenido-ranking">
+                        <h3>🏆 RANKING DE INSOMNES</h3>
+                        <div class="tabla-container">
+                            ${this.jugadores.length > 0 ? this.generarTabla() : '<p class="sin-datos">No hay jugadores en el ranking aún</p>'}
+                        </div>
+                        <div class="controles-ranking">
+                            <button class="btn" onclick="sistemaRanking.cerrarRanking()">Cerrar</button>
+                            ${this.jugadores.length > 0 ? '<button class="btn btn-peligro" onclick="sistemaRanking.limpiarRanking()">Limpiar Ranking</button>' : ''}
+                        </div>
+                    </div>
+                `;
+            },
+            
+            generarTabla: function() {
+                return `
+                    <table class="tabla-ranking">
+                        <thead>
+                            <tr>
+                                <th>#</th>
+                                <th>Jugador</th>
+                                <th>Puntuación</th>
+                                <th>Cerraduras</th>
+                                <th>Errores</th>
+                                <th>Tiempo</th>
+                                <th>Insomne</th>
+                                <th>Dificultad</th>
+                                <th>Fecha</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${this.jugadores.map((jugador, index) => this.generarFila(jugador, index)).join('')}
+                        </tbody>
+                    </table>
+                `;
+            },
+            
+            generarFila: function(jugador, index) {
+                const esTop3 = index < 3;
+                const claseFila = esTop3 ? `fila-top-${index + 1}` : '';
+                
+                return `
+                    <tr class="${claseFila}">
+                        <td>${index + 1}</td>
+                        <td class="nombre-jugador">${jugador.nombre}</td>
+                        <td class="puntuacion">${jugador.puntuacion}</td>
+                        <td>${jugador.cerraduras}/9</td>
+                        <td class="${jugador.errores > 10 ? 'texto-peligro' : jugador.errores === 0 ? 'texto-exito' : ''}">${jugador.errores}</td>
+                        <td>${jugador.tiempo} min</td>
+                        <td>${jugador.insomne}</td>
+                        <td class="dificultad ${jugador.dificultad}">${jugador.dificultad.toUpperCase()}</td>
+                        <td class="fecha">${jugador.fecha}</td>
+                    </tr>
+                `;
+            },
+            
+            cerrarRanking: function() {
+                const modal = document.querySelector('.modal-ranking');
+                if (modal) modal.remove();
+            },
+            
+            limpiarRanking: function() {
+                if (confirm('¿Estás seguro de eliminar todo el ranking? Esta acción no se puede deshacer.')) {
+                    this.jugadores = [];
+                    localStorage.removeItem('rankingInsomne');
+                    this.cerrarRanking();
+                    setTimeout(() => {
+                        this.mostrarRanking();
+                    }, 500);
+                }
+            },
+            
+            agregarAlPanelMaestro: function() {
+                return `
+                    <button class="btn-test" onclick="sistemaRanking.mostrarRanking()">
+                        🏆 Ver Ranking
+                    </button>
+                    <button class="btn-test" onclick="sistemaRanking.limpiarRanking()">
+                        🗑️ Limpiar Ranking
+                    </button>
+                `;
+            }
+        };
+
+        // ===== INICIALIZAR RANKING =====
+        document.addEventListener('DOMContentLoaded', function() {
+            sistemaRanking.init();
+        });
+
+        // ===== BASE DE DATOS DE INSULTOS MEJORADA =====
+        const insultosMejorados = [
+            "Tu capacidad de razonamiento rivaliza con la de una piedra",
+            "Hasta un reloj detenido acierta dos veces al día, tú ni eso",
+            "Si la estupidez pesara, estarías generando gravedad",
+            "Tu cerebro parece funcionar en modo avión permanentemente",
+            "Los primates resuelven estos acertijos por evolución, tú por... ¿qué?",
+            "Tu coeficiente intelectual debe medirse en números negativos",
+            "La evolución claramente te pasó de largo",
+            "Si el conocimiento fuera agua, estarías en el desierto",
+            "Hasta un algoritmo aleatorio tendría mejor tasa de aciertos",
+            "Tu pensamiento lógico es tan agudo como una pelota",
+            "Parece que estás resolviendo con los ojos cerrados... literalmente",
+            "¿Tu teclado tiene teclas aleatorias o es tu cerebro?",
+            "Hasta un sueño lúcido tendría más coherencia que tu respuesta",
+            "Los fantasmas resolverían esto más rápido... y son incorpóreos",
+            "Tu proceso mental parece escrito por un borracho en una servilleta",
+            "Si la paciencia fuera un superpoder, serías el villano",
+            "Hasta un código de barras tendría más sentido que tu razonamiento",
+            "¿Confundiste el teclado con un instrumento musical?",
+            "Tu lógica es tan sólida como un castillo de naipes en un huracán",
+            "Los jeroglíficos egipcios son más legibles que tu pensamiento",
+            "Parece que estás jugando con los pies en lugar de las manos",
+            "Hasta un mensaje en una botella sería más claro que tu comprensión",
+            "¿Tu mente funciona con Windows 95? Porque se ve que se congela",
+            "Los delfines resolverían esto por ecolocalización... y ni tienen manos",
+            "Tu razonamiento tiene más agujeros que el queso suizo",
+            "Hasta un loro amnésico recordaría mejor las instrucciones",
+            "¿Estás usando un mapa del metro para navegar por el océano?",
+            "Tu proceso cognitivo parece dirigido por un mono con dardos",
+            "Los cristales de cuarzo tienen mejor estructura que tu pensamiento",
+            "Parece que estás leyendo las instrucciones al revés... y en otro idioma",
+            "Hasta un espejo roto daría mejor reflejo que tu comprensión",
+            "¿Confundiste el puzzle con un Rorschach?",
+            "Tu lógica es tan lineal como un laberinto de espejos",
+            "Los mensajes en código morse serían más directos que tu razonamiento",
+            "Parece que estás resolviendo con un dado en lugar de tu cerebro",
+            "Hasta un GPS sin señal tendría mejor sentido de dirección",
+            "¿Tu cerebro tiene pestaña de 'modo avión' permanentemente activa?",
+            "Tu pensamiento crítico parece entrenado por un YouTube para gatos",
+            "Los sueños de un coma tendrían más coherencia que tu respuesta",
+            "Parece que estás usando una brújula en un campo magnético",
+            "Hasta un termómetro de mercurio tendría más precisión",
+            "¿Confundiste el acertijo con un test de Rorschach?",
+            "Tu proceso mental tiene la eficiencia de un elefante en una tienda de cristales",
+            "Los mensajes en botella serían más confiables que tu criterio",
+            "Parece que estás navegando con un mapa del tesoro dibujado por un niño",
+            "Hasta un reloj de sol en una mina daría mejor la hora",
+            "¿Tu cerebro funciona con Internet Explorer?",
+            "Tu capacidad deductiva tiene la agilidad de un sloth borracho",
+            "Los susurros del viento contienen más verdad que tu respuesta",
+            "Parece que estás descifrando con un manual de IKEA en sueco"
+        ];
+
+        // ===== SALAS DE EMERGENCIA EXPANDIDAS =====
+        const salasTrampa = {
+            1: {
+                pregunta: "Camino sin patas, hablo sin boca, lloro sin ojos. ¿Qué soy?",
+                respuesta: "NUBE",
+                tiempo: 180
+            },
+            2: {
+                pregunta: "Blanco por dentro, verde por fuera. Si quieres que te lo diga, espera.",
+                respuesta: "PERA", 
+                tiempo: 120
+            },
+            3: {
+                pregunta: "Tengo agujas pero no sé coser, tengo números pero no sé leer. ¿Qué soy?",
+                respuesta: "RELOJ",
+                tiempo: 150
+            },
+            4: {
+                pregunta: "Cuanto más quitas, más grande se hace. ¿Qué es?",
+                respuesta: "AGUJERO",
+                tiempo: 120
+            },
+            5: {
+                pregunta: "Todos me quieren para contar, pero cuando me tienen me botan. ¿Qué soy?",
+                respuesta: "RESPIRO",
+                tiempo: 180
+            }
+        };
+
+        // ===== TRAMPAS DIVERSIFICADAS =====
+        const trampasVariadas = {
+            reinicioProgreso: {
+                nombre: "CORRUPCIÓN DE DATOS",
+                efecto: function() {
+                    const pistasKeys = Object.keys(pistas);
+                    if (pistasKeys.length > 2) {
+                        for (let i = 0; i < 2; i++) {
+                            const pistaAEliminar = pistasKeys[Math.floor(Math.random() * pistasKeys.length)];
+                            delete pistas[pistaAEliminar];
+                        }
+                        actualizarPistas();
+                        mostrarMensaje("⚠️ ¡CORRUPCIÓN! Has perdido 2 pistas aleatorias", false);
+                    }
+                }
+            },
+            
+            cerraduraExtra: {
+                nombre: "CERRADURA FANTASMA", 
+                efecto: function() {
+                    mostrarMensaje("👻 ¡CERRADURA FANTASMA! Debes resolver una cerradura extra", false);
+                }
+            },
+            
+            desordenVisual: {
+                nombre: "GLITCH VISUAL",
+                efecto: function() {
+                    document.body.style.filter = "hue-rotate(180deg) contrast(150%)";
+                    setTimeout(() => {
+                        document.body.style.filter = "none";
+                    }, 10000);
+                    mostrarMensaje("🌀 ¡GLITCH VISUAL! Tu visión está alterada por 10 segundos", false);
+                }
+            }
+        };
+
+        // ===== BASE DE DATOS DE CERRADURAS =====
+        const cerraduras = {
+            1: {
+                titulo: "El Reloj del Insomne",
+                pregunta: "¿Qué hora marca el despertar de los insomnes? (HH:MM)",
+                respuesta: "01:00",
+                pista: "HORA=01",
+                insultos: insultosMejorados.slice(0, 5)
+            },
+            2: {
+                titulo: "Código Morse", 
+                pregunta: "Descifra el código Morse: .... --- .-.. .-",
+                respuesta: "HOLA",
+                pista: "SALUDO=HOLA",
+                insultos: insultosMejorados.slice(5, 10)
+            },
+            3: {
+                titulo: "Cifrado del Cansancio",
+                pregunta: "Descifra: FÑ ZÑAFRPEÑS ZREBF N ZÑAFRPEÑS (César +3)",
+                respuesta: "COMO DUERMES Y LEES",
+                pista: "ACCION=LEES",
+                insultos: insultosMejorados.slice(10, 15)
+            },
+            4: {
+                titulo: "Secuencia Numérica",
+                pregunta: "Completa la secuencia: 2, 3, 5, 7, 11, ?",
+                respuesta: "13",
+                pista: "NUMERO=13",
+                insultos: insultosMejorados.slice(15, 20)
+            },
+            5: {
+                titulo: "Lógica de Espejo",
+                pregunta: "¿Qué hora se ve igual en el espejo? (HH:MM)",
+                respuesta: "11:11",
+                pista: "ESPEJO=1111",
+                insultos: insultosMejorados.slice(20, 25)
+            },
+            6: {
+                titulo: "Acertijo Abstracto",
+                pregunta: "Tengo ciudades pero no casas, montañas pero no árboles, agua pero no peces. ¿Qué soy?",
+                respuesta: "MAPA",
+                pista: "OBJETO=MAPA",
+                insultos: insultosMejorados.slice(25, 30)
+            },
+            7: {
+                titulo: "Patrón Lógico",
+                pregunta: "Ordena la secuencia numérica correctamente",
+                pista: "LOGICA=ORDEN",
+                insultos: insultosMejorados.slice(30, 35),
+                minijuego: "logica"
+            },
+            8: {
+                titulo: "Acertijo Numérico",
+                pregunta: "Si 2+2=4, 3+3=10, 4+4=18, 5+5=? (piensa en bases)",
+                respuesta: "28",
+                pista: "OPERACION=28",
+                insultos: insultosMejorados.slice(35, 40)
+            },
+            9: {
+                titulo: "Lógica Temporal", 
+                pregunta: "Si mañana fuera ayer, hoy sería domingo. ¿Qué día es hoy?",
+                respuesta: "DOMINGO",
+                pista: "DIA=DOMINGO",
+                insultos: insultosMejorados.slice(40, 45)
+            },
+            10: {
+                titulo: "Mensaje Final",
+                pregunta: "Tienes todas las pistas. ¿Estás listo para el mensaje final?",
+                respuesta: "VERIFICAR",
+                pista: "FINAL",
+                insultos: insultosMejorados.slice(45, 50)
+            }
+        };
+
+        // ===== COMANDOS SECRETOS (PÚBLICOS) =====
+        const comandosSecretos = {
+            "DANTE23": {funcion: desbloquearConsola, descripcion: "Código maestro de acceso"},
+            "RESET": {funcion: reiniciarJuego, descripcion: "Reinicia completamente el juego"},
+            "RELOJREAL": {funcion: mostrarRelojReal, descripcion: "Muestra el reloj funcional permanentemente"},
+            "INSOMNIO": {funcion: activarModoNocturno, descripcion: "Activa visión nocturna"},
+            "SABER": {funcion: revelarPistaExtra, descripcion: "Revela una pista adicional"},
+            "CALMA": {funcion: desactivarTemporizadores, descripcion: "Detiene los cambios en las cerraduras"},
+            "VIGILIA": {funcion: activarVigilia, descripcion: "Detiene corrupciones por 10 minutos"},
+            "SONAMBULO": {funcion: revelarSiguienteCerradura, descripcion: "Revela la siguiente cerradura"},
+            "CRIPTOMANO": {funcion: mostrarCodigosSecretos, descripcion: "Lista todos los códigos secretos"},
+            "ECLIPSE": {funcion: activarEclipse, descripcion: "Altera la visión temporalmente"},
+            "DEJA_VU": {funcion: activarDejaVu, descripcion: "Hace reaparecer una cerradura completada"}
+        };
+
+        // ===== MINIJUEGOS ALEATORIOS =====
+        const minijuegosIntermedios = {
+            memoriaSimbolos: {
+                nombre: "Memoria de los Despiertos",
+                activar: function() {
+                    const simbolos = ['👁️', '🌙', '⚡', '💀', '🔥', '⭐'];
+                    const secuencia = [];
+                    
+                    for (let i = 0; i < 4; i++) {
+                        secuencia.push(simbolos[Math.floor(Math.random() * simbolos.length)]);
+                    }
+                    
+                    return `
+                        <div class="minijuego-intermedio">
+                            <h4>MEMORIA NOCTURNA</h4>
+                            <p>Memoriza la secuencia en 3 segundos:</p>
+                            <div class="secuencia-minijuego">${secuencia.join(' ')}</div>
+                            <input type="text" id="respuestaMemoria" placeholder="Repite la secuencia" style="display:none">
+                            <button onclick="verificarMemoria(['${secuencia.join("','")}'])">Comenzar</button>
+                        </div>
+                    `;
+                },
+                recompensa: "pista_cerradura"
+            },
+            
+            codigoBinario: {
+                nombre: "Lenguaje de Máquinas",
+                activar: function() {
+                    const numero = Math.floor(Math.random() * 20) + 1;
+                    const binario = numero.toString(2);
+                    
+                    return `
+                        <div class="minijuego-intermedio">
+                            <h4>TRADUCCIÓN BINARIA</h4>
+                            <p>Convierte este número binario a decimal:</p>
+                            <div class="codigo-binario">${binario}</div>
+                            <input type="number" id="respuestaBinario" placeholder="Número decimal">
+                            <button onclick="verificarBinario(${numero})">Verificar</button>
+                        </div>
+                    `;
+                },
+                recompensa: "codigo_secreto"
+            },
+            
+            acertijoRapido: {
+                nombre: "Enigma del Insomne",
+                activar: function() {
+                    const acertijos = [
+                        {
+                            pregunta: "Tengo llaves pero no abro puertas. Tengo espacio pero no lugar. ¿Qué soy?",
+                            respuesta: "TECLADO"
+                        },
+                        {
+                            pregunta: "Cuanto más seca, más moja. ¿Qué es?",
+                            respuesta: "TOALLA"
+                        },
+                        {
+                            pregunta: "Blanco es, lo pone la gallina. ¿Qué es?",
+                            respuesta: "HUEVO"
+                        }
+                    ];
+                    
+                    const acertijo = acertijos[Math.floor(Math.random() * acertijos.length)];
+                    window.acertijoActual = acertijo;
+                    
+                    return `
+                        <div class="minijuego-intermedio">
+                            <h4>ACERTIJO RELÁMPAGO</h4>
+                            <p>${acertijo.pregunta}</p>
+                            <input type="text" id="respuestaAcertijo" placeholder="Tu respuesta">
+                            <button onclick="verificarAcertijoRapido()">Responder</button>
+                        </div>
+                    `;
+                },
+                recompensa: "historia_insomne"
+            }
+        };
+
+        // ===== MEJORAR EXPERIENCIA MÓVIL =====
+        function mejorarExperienciaMovil() {
+            if ('ontouchstart' in window) {
+                document.body.classList.add('es-tactil');
+                
+                // Asegurar que los inputs sean legibles
+                const inputs = document.querySelectorAll('input[type="text"], input[type="password"], input[type="number"]');
+                inputs.forEach(input => {
+                    input.style.fontSize = '16px';
+                });
+            }
+        }
+
+        // ===== SISTEMA DE ACCESO SECRETO CORREGIDO =====
+        function verificarAcceso() {
+            const input = document.getElementById('comandoInput');
+            const codigo = input.value.trim().toUpperCase();
+            
+            console.log("🔐 Verificando código:", codigo);
+            
+            // 1. PRIMERO verificar código maestro
+            if (codigo === CODIGO_MAESTRO) {
+                console.log("✅ CÓDIGO MAESTRO ACTIVADO");
+                activarPanelControlMaestro();
+                input.value = '';
+                return;
+            }
+            
+            // 2. LUEGO verificar códigos públicos
+            if (comandosSecretos[codigo]) {
+                comandosSecretos[codigo].funcion();
+                if (codigo === "DANTE23") {
+                    consolaDesbloqueada = true;
+                }
+                input.value = '';
+                return;
+            }
+            
+            // 3. Si no es ninguno, error
+            mostrarMensaje("❌ Código incorrecto. Acceso denegado.", false);
+            input.value = '';
+        }
+
+        // ===== PANEL DE CONTROL MAESTRO =====
+        function activarPanelControlMaestro() {
+            if (panelMaestroActivo) return;
+            
+            // Cerrar panel normal si está abierto
+            cerrarPanelSecreto();
+            
+            panelMaestroActivo = true;
+            
+            const panel = document.createElement('div');
+            panel.className = 'secret-panel-maestro';
+            panel.innerHTML = `
+                <h3>🎮 PANEL DE CONTROL MAESTRO - ACCESO TOTAL</h3>
+                <div style="text-align: left;">
+                
+                <div class="seccion-panel">
+                    <h4>🔓 CERRADURAS DE PRUEBA</h4>
+                    <div class="grid-comandos">
+                        ${Array.from({length: 10}, (_, i) => 
+                            `<button class="btn-test" onclick="ejecutarCerraduraMaestro(${i+1})">
+                                ${i+1}. ${cerraduras[i+1]?.titulo || 'Mensaje Final'}
+                            </button>`
+                        ).join('')}
+                    </div>
+                </div>
+                
+                <div class="seccion-panel">
+                    <h4>🚨 SALAS TRAMPA</h4>
+                    <div class="grid-comandos">
+                        ${Array.from({length: 5}, (_, i) => 
+                            `<button class="btn-test" onclick="activarSalaTrampaEspecifica(${i+1})">
+                                Sala ${i+1}: ${salasTrampa[i+1]?.pregunta.substring(0, 30)}...
+                            </button>`
+                        ).join('')}
+                    </div>
+                </div>
+                
+                <div class="seccion-panel">
+                    <h4>🎯 MINIJUEGOS</h4>
+                    <div class="grid-comandos">
+                        <button class="btn-test" onclick="activarMinijuegoEspecifico('memoriaSimbolos')">
+                            🧠 Memoria de Símbolos
+                        </button>
+                        <button class="btn-test" onclick="activarMinijuegoEspecifico('codigoBinario')">
+                            💻 Código Binario
+                        </button>
+                        <button class="btn-test" onclick="activarMinijuegoEspecifico('acertijoRapido')">
+                            ❓ Acertijo Rápido
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="seccion-panel">
+                    <h4>👁️ EVENTOS ESPECIALES</h4>
+                    <div class="grid-comandos">
+                        <button class="btn-test" onclick="forzarAparicionInsomne()">
+                            👻 Forzar Insomne
+                        </button>
+                        <button class="btn-test" onclick="activarCorrupcionAleatoria()">
+                            🌀 Corromper Cerradura
+                        </button>
+                        <button class="btn-test" onclick="cambiarDificultad('dificil')">
+                            💀 Dificultad Difícil
+                        </button>
+                        <button class="btn-test" onclick="cambiarDificultad('normal')">
+                            😴 Dificultad Normal
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="seccion-panel">
+                    <h4>📊 RANKING</h4>
+                    <div class="grid-comandos">
+                        ${sistemaRanking.agregarAlPanelMaestro()}
+                    </div>
+                </div>
+                
+                <div class="seccion-panel">
+                    <h4>📊 INFORMACIÓN Y CONTROL</h4>
+                    <div class="grid-comandos">
+                        <button class="btn-test" onclick="verEstadisticas()">
+                            📈 Ver Estadísticas
+                        </button>
+                        <button class="btn-test" onclick="verMensajeFinal()">
+                            📜 Ver Mensaje Final
+                        </button>
+                        <button class="btn-test" onclick="reiniciarProgreso()">
+                            🔄 Reiniciar Progreso
+                        </button>
+                        <button class="btn-test" onclick="completarTodo()">
+                            🎉 Completar Todo
+                        </button>
+                    </div>
+                </div>
+                
+                </div>
+                <button class="btn" onclick="cerrarPanelMaestro()" style="margin-top: 20px; background: #ff0000; color: white;">
+                    Cerrar Panel Maestro
+                </button>
+                <div style="text-align: center; margin-top: 10px; color: #ff6666; font-size: 0.8rem;">
+                    Panel de desarrollo - DANTE23XVX
+                </div>
+            `;
+            
+            document.body.appendChild(panel);
+            mostrarMensaje("🔓 PANEL MAESTRO ACTIVADO - Acceso total concedido", true);
+        }
+
+        function cerrarPanelMaestro() {
+            const panel = document.querySelector('.secret-panel-maestro');
+            if (panel) {
+                panel.remove();
+                panelMaestroActivo = false;
+            }
+        }
+
+        // ===== FUNCIONES DE CONTROL MAESTRO =====
+        function ejecutarCerraduraMaestro(numero) {
+            currentLock = numero;
+            mostrarCerradura(numero);
+            mostrarMensaje(`🔓 Ejecutando cerradura ${numero}: ${cerraduras[numero].titulo}`, true);
+            cerrarPanelMaestro();
+        }
+
+        function activarSalaTrampaEspecifica(numero) {
+            const sala = salasTrampa[numero];
+            document.getElementById('containerPrincipal').style.display = 'none';
+            
+            const salaTrampa = document.getElementById('salaTrampa');
+            salaTrampa.classList.add('activa');
+            salaTrampa.innerHTML = `
+                <div class="lock">
+                    <div class="lock-title">🧪 SALA DE PRUEBA ${numero} - MODO DESARROLLO</div>
+                    <div class="puzzle">
+                        <p><strong>ACERTIJO:</strong> "${sala.pregunta}"</p>
+                        <p><strong>RESPUESTA CORRECTA:</strong> "${sala.respuesta}"</p>
+                        <input type="text" class="answer-input" id="respuestaTrampa" placeholder="Prueba la respuesta aquí">
+                        <button class="btn" onclick="verificarTrampaMejorada(${numero})">Verificar Respuesta</button>
+                        <button class="btn" onclick="salirSalaTrampa()">Salir Sin Verificar</button>
+                        <div class="contador-trampa" id="contadorTrampa">${Math.floor(sala.tiempo/60).toString().padStart(2, '0')}:00</div>
+                    </div>
+                </div>
+            `;
+            
+            tiempoRestanteTrampa = sala.tiempo;
+            actualizarContadorTrampa();
+            
+            temporizadorTrampa = setInterval(() => {
+                tiempoRestanteTrampa--;
+                actualizarContadorTrampa();
+                if (tiempoRestanteTrampa <= 0) {
+                    clearInterval(temporizadorTrampa);
+                    mostrarMensaje("⏰ Tiempo agotado en sala de prueba", false);
+                    salirSalaTrampa();
+                }
+            }, 1000);
+            
+            cerrarPanelMaestro();
+        }
+
+        function salirSalaTrampa() {
+            clearInterval(temporizadorTrampa);
+            document.getElementById('salaTrampa').classList.remove('activa');
+            document.getElementById('containerPrincipal').style.display = 'block';
+        }
+
+        function activarMinijuegoEspecifico(tipo) {
+            const modalMinijuego = document.createElement('div');
+            modalMinijuego.className = 'modal-minijuego';
+            modalMinijuego.innerHTML = minijuegosIntermedios[tipo].activar();
+            document.body.appendChild(modalMinijuego);
+            window.minijuegoActual = tipo;
+            cerrarPanelMaestro();
+        }
+
+        function forzarAparicionInsomne() {
+            activarEventoInsomne();
+            cerrarPanelMaestro();
+        }
+
+        function activarCorrupcionAleatoria() {
+            const cerradurasActivas = [];
+            for (let i = 1; i <= 9; i++) {
+                if (!completedLocks.has(i)) {
+                    cerradurasActivas.push(i);
+                }
+            }
+            if (cerradurasActivas.length > 0) {
+                const cerraduraAleatoria = cerradurasActivas[Math.floor(Math.random() * cerradurasActivas.length)];
+                corromperTextoCerradura(cerraduraAleatoria);
+                mostrarMensaje(`🌀 Forzando corrupción en cerradura ${cerraduraAleatoria}`, true);
+            } else {
+                mostrarMensaje("ℹ️ Todas las cerraduras están completadas", true);
+            }
+            cerrarPanelMaestro();
+        }
+
+        function cambiarDificultad(nivel) {
+            dificultadSeleccionada = nivel;
+            if (nivel === 'dificil') {
+                temporizadorCorrupcion = 60000;
+                probabilidadInsomne = 0.8;
+            } else {
+                temporizadorCorrupcion = 120000;
+                probabilidadInsomne = 0.5;
+            }
+            mostrarMensaje(`🎯 Dificultad cambiada a: ${nivel.toUpperCase()}`, true);
+            cerrarPanelMaestro();
+        }
+
+        function verEstadisticas() {
+            const tiempoTotal = Date.now() - tiempoInicio;
+            const estadisticas = `
+📊 ESTADÍSTICAS ACTUALES - MODO DESARROLLO:
+
+• Cerraduras completadas: ${completedLocks.size}/9
+• Errores totales: ${erroresTotales}
+• Pistas obtenidas: ${Object.keys(pistas).length}
+• Retos Insomne ganados: ${puntajeInsomne}
+• Tiempo jugado: ${Math.floor(tiempoTotal / 60000)} minutos
+• Dificultad: ${dificultadSeleccionada.toUpperCase()}
+• Panel Maestro: ACTIVADO
+
+Estado: ${completedLocks.size === 9 ? '🎉 LISTO PARA MENSAJE FINAL' : '🚧 EN PROGRESO'}
+            `;
+            
+            mostrarMensajeSecreto(estadisticas);
+            cerrarPanelMaestro();
+        }
+
+        function verMensajeFinal() {
+            const mensajeCodificado = "010-HOLA-LEES-13-1111-MAPA-LOGICA-28-DOMINGO";
+            const mensajeCompleto = `
+🔓 MENSAJE FINAL (VISTA PREVIA - MODO DESARROLLO):
+
+Código: ${mensajeCodificado}
+
+TRADUCCIÓN:
+"A la 01:00 AM, HOLA si LEES esto. Las 13 letras, 
+el espejo 11:11, el MAPA mental, la LOGICA del patrón, 
+28 segundos, DOMINGO eterno del insomne."
+
+MENSAJE SECRETO:
+SI ESTAS LEYENDO ESTA NOTA QUIERO DECIR QUE BUENO POR QUE 
+PINCHES ANIMALES QUE NO HACEN NADA MENOS TU QUE LEES ESTO 
+Y DESCIFRASTE ESTA PENDEJADA JAJAJAJJAJAJAJAJA
+
+¡ERES UN VERDADERO INSOMNE!
+            `;
+            
+            mostrarMensajeSecreto(mensajeCompleto);
+            cerrarPanelMaestro();
+        }
+
+        function reiniciarProgreso() {
+            completedLocks.clear();
+            for (let key in pistas) delete pistas[key];
+            erroresTotales = 0;
+            currentLock = null;
+            actualizarPistas();
+            actualizarErrores();
+            mostrarSiguienteCerradura();
+            mostrarMensaje("🔄 Progreso reiniciado - Comenzando desde cero", true);
+            cerrarPanelMaestro();
+        }
+
+        function completarTodo() {
+            for (let i = 1; i <= 9; i++) {
+                completedLocks.add(i);
+                pistas[i] = cerraduras[i].pista;
+            }
+            actualizarPistas();
+            mostrarMensaje("🎉 ¡Todas las cerraduras completadas! Ve al mensaje final", true);
+            mostrarSiguienteCerradura();
+            cerrarPanelMaestro();
+        }
+
+        // ===== INICIALIZACIÓN MEJORADA =====
+        function iniciarJuego() {
+            mejorarExperienciaMovil();
+            mostrarSiguienteCerradura();
+            actualizarPistas();
+            iniciarRelojAlAzarMejorado();
+            actualizarErrores();
+            
+            // Iniciar sistema de corrupción
+            for (let i = 1; i <= 9; i++) {
+                iniciarCorrupcionCerradura(i);
+            }
+            
+            // Pregunta de dificultad después de primera cerradura
+            setTimeout(activarPreguntaInsomne, 5000);
+            
+            // Inicializar cursor personalizado (solo en desktop)
+            if (!('ontouchstart' in window)) {
+                document.addEventListener('mousemove', (e) => {
+                    const cursor = document.querySelector('.cursor');
+                    cursor.style.left = e.clientX + 'px';
+                    cursor.style.top = e.clientY + 'px';
+                });
+            }
+            
+            // Detectar clicks en el título
+            document.getElementById('tituloJuego').addEventListener('click', manejarClickTitulo);
+        }
+
+        // ===== SISTEMA DE DIFICULTAD DISFRAZADO =====
+        function activarPreguntaInsomne() {
+            const modalDificultad = document.createElement('div');
+            modalDificultad.className = 'modal-dificultad';
+            modalDificultad.innerHTML = `
+                <div class="contenido-dificultad">
+                    <h3>👁️ PREGUNTA DEL INSOMNE 👁️</h3>
+                    <p>"Antes de continuar, dime verdadero compañero nocturno:</p>
+                    <p class="pregunta-dificultad">¿Crees que el insomnio es una maldición o un don?"</p>
+                    <div class="opciones-dificultad">
+                        <button onclick="seleccionarDificultad('dificil', this)">Es una maldición que agobia</button>
+                        <button onclick="seleccionarDificultad('normal', this)">Es un don que revela</button>
+                    </div>
+                    <small>El Insomne recordará tu respuesta...</small>
+                </div>
+            `;
+            document.body.appendChild(modalDificultad);
+        }
+
+        function seleccionarDificultad(nivel, boton) {
+            dificultadSeleccionada = nivel;
+            
+            if (nivel === 'dificil') {
+                temporizadorCorrupcion = 60000; // 1 minuto
+                probabilidadInsomne = 0.8; // 80%
+            } else {
+                temporizadorCorrupcion = 120000; // 2 minutos
+                probabilidadInsomne = 0.5; // 50%
+            }
+            
+            document.querySelector('.modal-dificultad').remove();
+            mostrarMensaje("El Insomne asiente... tu camino está definido.", true);
+        }
+
+        // ===== RELOJ MEJORADO CON EVENTOS =====
+        function iniciarRelojAlAzarMejorado() {
+            function actualizarReloj() {
+                const ahora = new Date();
+                const horaActual = ahora.getHours();
+                const minutosActual = ahora.getMinutes();
+                
+                const reloj = document.getElementById('relojAlAzar');
+                
+                if ((horaActual === 0 && minutosActual >= 45) || 
+                    (horaActual === 1 && minutosActual <= 15) ||
+                    consolaDesbloqueada) {
+                    
+                    reloj.textContent = `${horaActual.toString().padStart(2, '0')}:${minutosActual.toString().padStart(2, '0')}`;
+                    reloj.classList.add('funcional');
+                    
+                    if (horaActual === 0 && minutosActual === 59) {
+                        relojMostrando1259 = true;
+                        verificarEventoInsomne();
+                    } else {
+                        relojMostrando1259 = false;
+                    }
+                    
+                } else {
+                    const horaAleatoria = Math.floor(Math.random() * 24);
+                    const minutosAleatorios = Math.floor(Math.random() * 60);
+                    reloj.textContent = `${horaAleatoria.toString().padStart(2, '0')}:${minutosAleatorios.toString().padStart(2, '0')}`;
+                    reloj.classList.remove('funcional');
+                    
+                    if (horaAleatoria === 0 && minutosAleatorios === 59) {
+                        relojMostrando1259 = true;
+                        verificarEventoInsomne();
+                    } else {
+                        relojMostrando1259 = false;
+                    }
+                }
+            }
+            
+            actualizarReloj();
+            setInterval(actualizarReloj, 1000);
+        }
+
+        // ===== EVENTO DEL INSOMNE CON PENALIZACIONES FUERTES =====
+        function verificarEventoInsomne() {
+            if (relojMostrando1259 && !eventoInsomneActivado && completedLocks.size >= 3) {
+                if (Math.random() < probabilidadInsomne) {
+                    activarEventoInsomne();
+                }
+            }
+        }
+
+        function activarEventoInsomne() {
+            eventoInsomneActivado = true;
+            document.body.style.animation = "parpadeoInsomne 0.3s 3";
+            
+            setTimeout(() => {
+                const modalInsomne = document.createElement('div');
+                modalInsomne.className = 'modal-insomne';
+                modalInsomne.innerHTML = `
+                    <div class="contenido-insomne">
+                        <div class="header-insomne">
+                            <span class="hora-insomne">12:59</span>
+                            <h3>👁️ EL INSOMNE APARECE 👁️</h3>
+                        </div>
+                        <p class="dialogo-insomne">"Veo que estás despierto... como yo. ¿Tienes tiempo para un pequeño desafío?"</p>
+                        
+                        <div class="minijuego-rapido">
+                            <p><strong>Reto del Insomne:</strong> Memoriza esta secuencia en <span class="tiempo-limitado">5 segundos</span></p>
+                            <div id="secuenciaInsomne" class="secuencia-insomne"></div>
+                            <div class="contador-insomne" id="contadorInsomne">5</div>
+                            <input type="text" id="respuestaInsomne" placeholder="Repite la secuencia exactamente" style="display:none">
+                            <button id="btnVerificarInsomne" onclick="verificarRetoInsomne()" style="display:none">Verificar</button>
+                            <button id="btnCerrarInsomne" onclick="cerrarEventoInsomne()" style="display:none">Continuar</button>
+                        </div>
+                        
+                        <div class="advertencia-insomne">
+                            <small>El Insomne solo aparece cuando el reloj marca 12:59...</small>
+                        </div>
+                    </div>
+                `;
+                
+                document.body.appendChild(modalInsomne);
+                iniciarRetoInsomne();
+                
+            }, 1000);
+        }
+
+        let secuenciaInsomneActual = [];
+        function iniciarRetoInsomne() {
+            secuenciaInsomneActual = [];
+            const longitudSecuencia = 4 + Math.floor(completedLocks.size / 3);
+            const simbolos = '⚡💀👁️🔥🌙⭐♠️♥️♦️♣️';
+            
+            for (let i = 0; i < longitudSecuencia; i++) {
+                secuenciaInsomneActual.push(simbolos[Math.floor(Math.random() * simbolos.length)]);
+            }
+            
+            document.getElementById('secuenciaInsomne').textContent = secuenciaInsomneActual.join(' ');
+            
+            let tiempoRestante = 5;
+            const contador = document.getElementById('contadorInsomne');
+            const inputRespuesta = document.getElementById('respuestaInsomne');
+            const btnVerificar = document.getElementById('btnVerificarInsomne');
+            const btnCerrar = document.getElementById('btnCerrarInsomne');
+            
+            const intervalo = setInterval(() => {
+                tiempoRestante--;
+                contador.textContent = tiempoRestante;
+                
+                if (tiempoRestante <= 0) {
+                    clearInterval(intervalo);
+                    document.getElementById('secuenciaInsomne').textContent = '??? '.repeat(secuenciaInsomneActual.length).trim();
+                    inputRespuesta.style.display = 'block';
+                    btnVerificar.style.display = 'block';
+                    btnCerrar.style.display = 'block';
+                    inputRespuesta.focus();
+                }
+            }, 1000);
+        }
+
+        function verificarRetoInsomne() {
+            const respuesta = document.getElementById('respuestaInsomne').value.trim();
+            const respuestaCorrecta = secuenciaInsomneActual.join(' ');
+            
+            if (respuesta === respuestaCorrecta) {
+                // ✅ ÉXITO - Recompensa
+                puntajeInsomne++;
+                mostrarMensaje("✅ ¡El Insomne asiente con aprobación! +1 punto de habilidad", true);
+                
+                const recompensas = [
+                    "Ganas 1 minuto extra en la próxima sala trampa",
+                    "La próxima corrupción se retrasa 30 segundos",
+                    "Obtienes una pista temporal",
+                    "El Insomne te susurra un secreto..."
+                ];
+                
+                const recompensa = recompensas[Math.floor(Math.random() * recompensas.length)];
+                mostrarMensaje(`🎁 Recompensa: ${recompensa}`, true);
+                
+            } else {
+                // ❌ FRACASO - PENALIZACIÓN FUERTE
+                mostrarMensaje("❌ El Insomne se enfurece por tu fracaso...", false);
+                
+                const penalizaciones = [
+                    () => { 
+                        // Penalización 1: Regresar a cerradura anterior
+                        const cerradurasCompletadas = [...completedLocks];
+                        if (cerradurasCompletadas.length > 0) {
+                            const cerraduraPerdida = cerradurasCompletadas.pop();
+                            completedLocks.delete(cerraduraPerdida);
+                            delete pistas[cerraduraPerdida];
+                            mostrarMensaje(`💀 El Insomne te hace olvidar: "${cerraduras[cerraduraPerdida].titulo}"`, false);
+                            actualizarPistas();
+                        }
+                    },
+                    () => { 
+                        // Penalización 2: +2 errores automáticos
+                        erroresTotales = Math.min(MAX_ERRORES, erroresTotales + 2);
+                        actualizarErrores();
+                        mostrarMensaje("💀 +2 errores automáticos por defraudar al Insomne", false);
+                        
+                        if (erroresTotales >= MAX_ERRORES) {
+                            setTimeout(() => {
+                                activarSalaTrampaMejorada();
+                            }, 2000);
+                        }
+                    },
+                    () => { 
+                        // Penalización 3: Corrupción inmediata de 3 cerraduras
+                        const cerradurasActivas = [];
+                        for (let i = 1; i <= 9; i++) {
+                            if (!completedLocks.has(i)) {
+                                cerradurasActivas.push(i);
+                            }
+                        }
+                        
+                        if (cerradurasActivas.length > 0) {
+                            for (let i = 0; i < Math.min(3, cerradurasActivas.length); i++) {
+                                const cerradura = cerradurasActivas[Math.floor(Math.random() * cerradurasActivas.length)];
+                                corromperTextoCerradura(cerradura);
+                            }
+                            mostrarMensaje("💀 3 cerraduras se corrompen inmediatamente", false);
+                        }
+                    }
+                ];
+                
+                // Aplicar penalización aleatoria
+                const penalizacion = penalizaciones[Math.floor(Math.random() * penalizaciones.length)];
+                penalizacion();
+            }
+            
+            cerrarEventoInsomne();
+        }
+
+        function cerrarEventoInsomne() {
+            const modal = document.querySelector('.modal-insomne');
+            if (modal) {
+                modal.remove();
+            }
+            eventoInsomneActivado = false;
+            document.body.style.animation = '';
+        }
+
+        // ===== SISTEMA DE CORRUPCIÓN =====
+        function iniciarCorrupcionCerradura(numeroCerradura) {
+            setInterval(() => {
+                if (!completedLocks.has(numeroCerradura)) {
+                    corromperTextoCerradura(numeroCerradura);
+                }
+            }, temporizadorCorrupcion);
+        }
+
+        function corromperTextoCerradura(numeroCerradura) {
+            const lockElement = document.getElementById(`lock${numeroCerradura}`);
+            if (!lockElement) return;
+            
+            const textoElement = lockElement.querySelector('.puzzle p');
+            if (!textoElement) return;
+            
+            let textoOriginal = cerraduras[numeroCerradura].pregunta;
+            let textoCorrompido = corromperTexto(textoOriginal);
+            
+            textoElement.innerHTML = `<span style="color:#ff4444">${textoCorrompido}</span>`;
+            textoElement.dataset.original = textoOriginal;
+            lockElement.classList.add('corrompido');
+            
+            setTimeout(() => {
+                if (textoElement.dataset.original) {
+                    textoElement.textContent = textoElement.dataset.original;
+                }
+                lockElement.classList.remove('corrompido');
+            }, 30000);
+        }
+
+        function corromperTexto(texto) {
+            const sustituciones = {
+                'a': '@', 'e': '3', 'i': '1', 'o': '0', 's': '$',
+                'A': '4', 'E': '€', 'I': '|', 'O': 'Ø', ' ': '_'
+            };
+            
+            return texto.split('').map(char => {
+                return sustituciones[char] || (Math.random() > 0.7 ? '�' : char);
+            }).join('');
+        }
+
+        // ===== MINIJUEGOS ALEATORIOS =====
+        function activarMinijuegoAleatorio() {
+            if (Math.random() < 0.3 && completedLocks.size > 0) {
+                const minijuegosDisponibles = Object.keys(minijuegosIntermedios);
+                const minijuegoAleatorio = minijuegosDisponibles[Math.floor(Math.random() * minijuegosDisponibles.length)];
+                
+                const modalMinijuego = document.createElement('div');
+                modalMinijuego.className = 'modal-minijuego';
+                modalMinijuego.innerHTML = minijuegosIntermedios[minijuegoAleatorio].activar();
+                document.body.appendChild(modalMinijuego);
+                
+                window.minijuegoActual = minijuegoAleatorio;
+            }
+        }
+
+        // ===== FUNCIONES DEL JUEGO BASE =====
+        function mostrarSiguienteCerradura() {
+            if (currentLock === null) {
+                currentLock = Math.floor(Math.random() * 9) + 1;
+            } else if (completedLocks.size < 9) {
+                const disponibles = [];
+                for (let i = 1; i <= 9; i++) {
+                    if (!completedLocks.has(i)) {
+                        disponibles.push(i);
+                    }
+                }
+                currentLock = disponibles[Math.floor(Math.random() * disponibles.length)];
+            } else {
+                currentLock = 10;
+            }
+            
+            mostrarCerradura(currentLock);
+        }
+
+        function mostrarCerradura(numero) {
+            const locksContainer = document.getElementById('locksContainer');
+            const cerradura = cerraduras[numero];
+            
+            let contenido = '';
+            if (numero === 10) {
+                contenido = `
+                    <button class="btn" onclick="verificarFinal()">Verificar Mensaje Final</button>
+                `;
+            } else if (numero === 7 && cerradura.minijuego === "logica") {
+                contenido = crearMinijuegoLogica();
+            } else {
+                contenido = `
+                    <input type="text" class="answer-input" id="respuesta${numero}" placeholder="Tu respuesta">
+                    <button class="btn" onclick="verificarRespuesta(${numero})">Verificar</button>
+                `;
+            }
+            
+            locksContainer.innerHTML = `
+                <div class="lock" id="lock${numero}">
+                    <div class="lock-title">${cerradura.titulo}</div>
+                    <div class="puzzle">
+                        <p>${cerradura.pregunta}</p>
+                        ${contenido}
+                    </div>
+                </div>
+            `;
+        }
+
+        function verificarRespuesta(numero) {
+            const respuestaUsuario = document.getElementById(`respuesta${numero}`).value.trim().toUpperCase();
+            const respuestaCorrecta = cerraduras[numero].respuesta.toUpperCase();
+            
+            if (respuestaUsuario === respuestaCorrecta) {
+                completedLocks.add(numero);
+                pistas[numero] = cerraduras[numero].pista;
+                
+                mostrarMensaje("¡Correcto! Pista obtenida: " + cerraduras[numero].pista, true);
+                actualizarPistas();
+                
+                // Activar minijuego aleatorio después de éxito
+                activarMinijuegoAleatorio();
+                
+                setTimeout(() => {
+                    if (completedLocks.size === 9) {
+                        mostrarMensaje("¡Tienes todas las pistas! Ahora ve al mensaje final.", true);
+                    }
+                    mostrarSiguienteCerradura();
+                }, 2000);
+                
+            } else {
+                erroresTotales++;
+                actualizarErrores();
+                
+                const insultosCerradura = cerraduras[numero].insultos;
+                const insulto = insultosCerradura[Math.floor(Math.random() * insultosCerradura.length)];
+                mostrarMensaje(`❌ ${insulto}`, false);
+                
+                if (erroresTotales >= MAX_ERRORES) {
+                    setTimeout(() => {
+                        activarSalaTrampaMejorada();
+                    }, 2000);
+                }
+            }
+        }
+
+        // ===== SISTEMA DE TRAMPAS MEJORADO =====
+        function activarSalaTrampaMejorada() {
+            const salaAleatoria = Math.floor(Math.random() * Object.keys(salasTrampa).length) + 1;
+            const sala = salasTrampa[salaAleatoria];
+            
+            for (let timerId in temporizadoresCerraduras) {
+                clearTimeout(temporizadoresCerraduras[timerId]);
+            }
+            
+            document.getElementById('containerPrincipal').style.display = 'none';
+            
+            const salaTrampa = document.getElementById('salaTrampa');
+            salaTrampa.classList.add('activa');
+            salaTrampa.innerHTML = `
+                <div class="lock">
+                    <div class="lock-title">⏰ SALA DE EMERGENCIA ⏰</div>
+                    <div class="puzzle">
+                        <p>Tienes ${Math.floor(sala.tiempo/60)} minutos para resolver este acertijo:</p>
+                        <p><strong>"${sala.pregunta}"</strong></p>
+                        <input type="text" class="answer-input" id="respuestaTrampa" placeholder="Tu respuesta">
+                        <button class="btn" onclick="verificarTrampaMejorada(${salaAleatoria})">Verificar</button>
+                        <div class="contador-trampa" id="contadorTrampa">${Math.floor(sala.tiempo/60).toString().padStart(2, '0')}:00</div>
+                    </div>
+                </div>
+            `;
+            
+            tiempoRestanteTrampa = sala.tiempo;
+            actualizarContadorTrampa();
+            
+            temporizadorTrampa = setInterval(() => {
+                tiempoRestanteTrampa--;
+                actualizarContadorTrampa();
+                
+                if (tiempoRestanteTrampa <= 0) {
+                    clearInterval(temporizadorTrampa);
+                    activarTrampaAleatoria();
+                }
+            }, 1000);
+        }
+
+        function verificarTrampaMejorada(salaId) {
+            const respuesta = document.getElementById('respuestaTrampa').value.trim().toUpperCase();
+            
+            if (respuesta === salasTrampa[salaId].respuesta) {
+                clearInterval(temporizadorTrampa);
+                document.getElementById('salaTrampa').classList.remove('activa');
+                document.getElementById('containerPrincipal').style.display = 'block';
+                erroresTotales = 0;
+                actualizarErrores();
+                mostrarMensaje("¡Correcto! Has evitado la corrupción del sistema. Continúa...", true);
+            } else {
+                clearInterval(temporizadorTrampa);
+                activarTrampaAleatoria();
+            }
+        }
+
+        function activarTrampaAleatoria() {
+            const trampasDisponibles = Object.keys(trampasVariadas);
+            const trampaAleatoria = trampasDisponibles[Math.floor(Math.random() * trampasDisponibles.length)];
+            
+            trampasVariadas[trampaAleatoria].efecto();
+            
+            setTimeout(() => {
+                document.getElementById('salaTrampa').classList.remove('activa');
+                document.getElementById('containerPrincipal').style.display = 'block';
+            }, 3000);
+        }
+
+        // ===== SISTEMA DE CONSOLA PÚBLICA =====
+        function manejarClickTitulo() {
+            tituloClicks++;
+            
+            if (tituloClicks === 3) {
+                mostrarPanelSecreto();
+                tituloClicks = 0;
+            }
+            
+            const titulo = document.getElementById('tituloJuego');
+            titulo.classList.add('secreto-activo');
+            setTimeout(() => {
+                titulo.classList.remove('secreto-activo');
+            }, 1000);
+        }
+
+        function mostrarPanelSecreto() {
+            if (panelSecretoActivo || panelMaestroActivo) return;
+            panelSecretoActivo = true;
+            
+            const panel = document.createElement('div');
+            panel.className = 'secret-panel';
+            
+            if (!consolaDesbloqueada) {
+                panel.innerHTML = `
+                    <h3>ACCESO RESTRINGIDO</h3>
+                    <p>Se requiere código de autorización:</p>
+                    <input type="password" class="secret-input" id="comandoInput" placeholder="Código de acceso">
+                    <button class="btn" onclick="verificarAcceso()">Verificar</button>
+                    <button class="btn" onclick="cerrarPanelSecreto()">Cerrar</button>
+                    <p style="margin-top:10px;font-size:0.8rem;color:#ff00ff">Sistema de seguridad activo</p>
+                `;
+            } else {
+                panel.innerHTML = `
+                    <h3>CONSOLA DE CONTROL</h3>
+                    <p>Comandos disponibles:</p>
+                    <input type="text" class="secret-input" id="comandoInput" placeholder="Ingresa comando">
+                    <button class="btn" onclick="ejecutarComando()">Ejecutar</button>
+                    <button class="btn" onclick="cerrarPanelSecreto()">Cerrar</button>
+                    <div style="margin-top:10px;font-size:0.7rem;color:#00ff00;text-align:left">
+                        <p>RESET - Reinicia juego</p>
+                        <p>RELOJREAL - Reloj permanente</p>
+                        <p>INSOMNIO - Visión nocturna</p>
+                        <p>SABER - Pista extra</p>
+                        <p>CALMA - Detener cambios</p>
+                        <p>VIGILIA - Sin corrupciones</p>
+                        <p>SONAMBULO - Revelar siguiente</p>
+                        <p>CRIPTOMANO - Listar códigos</p>
+                        <p>ECLIPSE - Visión alterada</p>
+                        <p>DEJA_VU - Revivir cerradura</p>
+                    </div>
+                `;
+            }
+            
+            document.body.appendChild(panel);
+            setTimeout(() => {
+                document.getElementById('comandoInput').focus();
+            }, 100);
+        }
+
+        function ejecutarComando() {
+            const input = document.getElementById('comandoInput');
+            const comando = input.value.trim().toUpperCase();
+            
+            if (comandosSecretos[comando]) {
+                comandosSecretos[comando].funcion();
+            } else {
+                mostrarMensaje(`Comando "${comando}" no reconocido`, false);
+            }
+            
+            input.value = '';
+        }
+
+        function cerrarPanelSecreto() {
+            const panel = document.querySelector('.secret-panel');
+            if (panel) {
+                panel.remove();
+                panelSecretoActivo = false;
+            }
+        }
+
+        // ===== FUNCIONES DE COMANDOS PÚBLICOS =====
+        function desbloquearConsola() {
+            consolaDesbloqueada = true;
+            mostrarMensaje("✅ Consola desbloqueada. Acceso completo permitido.", true);
+            cerrarPanelSecreto();
+        }
+
+        function reiniciarJuego() {
+            if (confirm("¿Estás seguro de reiniciar completamente el juego?")) {
+                location.reload();
+            }
+        }
+
+        function mostrarRelojReal() {
+            consolaDesbloqueada = true;
+            mostrarMensaje("✅ Reloj real activado permanentemente", true);
+            cerrarPanelSecreto();
+        }
+
+        function activarModoNocturno() {
+            document.body.style.filter = "invert(1) hue-rotate(180deg)";
+            setTimeout(() => {
+                document.body.style.filter = "none";
+            }, 5000);
+            mostrarMensaje("✅ Modo nocturno activado por 5 segundos", true);
+            cerrarPanelSecreto();
+        }
+
+        function revelarPistaExtra() {
+            if (Object.keys(pistas).length > 0) {
+                const pistaExtra = "La hora del insomne es cuando el reloj muestra 01:00";
+                mostrarMensaje(`💡 Pista extra: ${pistaExtra}`, true);
+            } else {
+                mostrarMensaje("Necesitas al menos una pista para usar este comando", false);
+            }
+            cerrarPanelSecreto();
+        }
+
+        function desactivarTemporizadores() {
+            for (let timerId in temporizadoresCerraduras) {
+                clearTimeout(temporizadoresCerraduras[timerId]);
+            }
+            temporizadoresCerraduras = {};
+            mostrarMensaje("✅ Temporizadores desactivados", true);
+            cerrarPanelSecreto();
+        }
+
+        function activarVigilia() {
+            clearTimeout(temporizadorCorrupcion);
+            mostrarMensaje("💫 VIGILIA activada: Sin corrupciones por 10 minutos", true);
+            setTimeout(() => {
+                for (let i = 1; i <= 9; i++) {
+                    iniciarCorrupcionCerradura(i);
+                }
+                mostrarMensaje("⚠️ VIGILIA terminada: Las corrupciones regresan", false);
+            }, 600000);
+            cerrarPanelSecreto();
+        }
+
+        function revelarSiguienteCerradura() {
+            const disponibles = [];
+            for (let i = 1; i <= 9; i++) {
+                if (!completedLocks.has(i)) {
+                    disponibles.push(i);
+                }
+            }
+            
+            if (disponibles.length > 0) {
+                const siguiente = disponibles[Math.floor(Math.random() * disponibles.length)];
+                mostrarMensaje(`🔍 SONAMBULO: La próxima cerradura será "${cerraduras[siguiente].titulo}"`, true);
+            }
+            cerrarPanelSecreto();
+        }
+
+        function mostrarCodigosSecretos() {
+            let mensaje = "📜 CÓDIGOS SECRETOS DISPONIBLES:\n";
+            for (const [codigo, info] of Object.entries(comandosSecretos)) {
+                mensaje += `${codigo}: ${info.descripcion}\n`;
+            }
+            mostrarMensajeSecreto(mensaje);
+            cerrarPanelSecreto();
+        }
+
+        function activarEclipse() {
+            document.body.style.filter = "invert(1) hue-rotate(180deg)";
+            setTimeout(() => {
+                document.body.style.filter = "none";
+            }, 15000);
+            mostrarMensaje("🌑 ECLIPSE: Visión alterada por 15 segundos", true);
+            cerrarPanelSecreto();
+        }
+
+        function activarDejaVu() {
+            const completadas = [...completedLocks];
+            if (completadas.length > 0) {
+                const revivir = completadas[Math.floor(Math.random() * completadas.length)];
+                completedLocks.delete(revivir);
+                delete pistas[revivir];
+                mostrarMensaje(`🔄 DEJA VU: "${cerraduras[revivir].titulo}" debe resolverse nuevamente`, false);
+                actualizarPistas();
+            }
+            cerrarPanelSecreto();
+        }
+
+        // ===== FUNCIONES RESTANTES =====
+        function actualizarContadorTrampa() {
+            const minutos = Math.floor(tiempoRestanteTrampa / 60);
+            const segundos = tiempoRestanteTrampa % 60;
+            document.getElementById('contadorTrampa').textContent = 
+                `${minutos.toString().padStart(2, '0')}:${segundos.toString().padStart(2, '0')}`;
+        }
+
+        function verificarFinal() {
+            const ahora = new Date();
+            const hora = ahora.getHours();
+            const minutos = ahora.getMinutes();
+            
+            if (hora === 1 && minutos === 0) {
+                if (completedLocks.size >= 9) {
+                    mostrarMensajeFinal();
+                    setTimeout(mostrarEstadisticasFinales, 5000);
+                } else {
+                    mostrarMensaje("Necesitas todas las pistas primero.", false);
+                }
+            } else {
+                mostrarMensaje(`No es la hora del insomne. Vuelve cuando el reloj marque la hora correcta.`, false);
+            }
+        }
+
+        function mostrarMensajeFinal() {
+            const mensajeCodificado = "010-HOLA-LEES-13-1111-MAPA-LOGICA-28-DOMINGO";
+            
+            const mensajeCompleto = `
+🔓 MENSAJE FINAL DESCIFRADO:
+
+Código: ${mensajeCodificado}
+
+TRADUCCIÓN:
+"A la 01:00 AM, HOLA si LEES esto. Las 13 letras, 
+el espejo 11:11, el MAPA mental, la LOGICA del patrón, 
+28 segundos, DOMINGO eterno del insomne."
+
+MENSAJE SECRETO:
+SI ESTAS LEYENDO ESTA NOTA QUIERO DECIR QUE BUENO POR QUE 
+PINCHES ANIMALES QUE NO HACEN NADA MENOS TU QUE LEES ESTO 
+Y DESCIFRASTE ESTA PENDEJADA JAJAJAJJAJAJAJAJA
+
+¡ERES UN VERDADERO INSOMNE!
+            `;
+            
+            document.getElementById('locksContainer').innerHTML = `
+                <div class="lock">
+                    <div class="lock-title">🎉 ¡FELICIDADES!</div>
+                    <div class="puzzle">
+                        <pre>${mensajeCompleto}</pre>
+                    </div>
+                </div>
+            `;
+        }
+
+        function mostrarEstadisticasFinales() {
+            const tiempoTotal = Date.now() - tiempoInicio;
+            const tiempoMinutos = Math.floor(tiempoTotal / 60000);
+            const cerradurasCompletadas = completedLocks.size;
+            const tasaExito = cerradurasCompletadas / (cerradurasCompletadas + erroresTotales);
+            
+            const estadisticas = {
+                cerradurasCompletadas: cerradurasCompletadas,
+                erroresTotales: erroresTotales,
+                tiempoTotal: tiempoMinutos,
+                puntajeInsomne: puntajeInsomne,
+                dificultad: dificultadSeleccionada,
+                clasificacion: clasificarJugador(tasaExito, tiempoTotal)
+            };
+            
+            // Solo guardar en ranking si completó al menos 1 cerradura
+            if (cerradurasCompletadas > 0) {
+                setTimeout(() => {
+                    const nombre = prompt("🏆 ¡Ingresa tu nombre para el ranking!", `Insomne${Math.floor(Math.random() * 1000)}`);
+                    if (nombre && nombre.trim() !== "") {
+                        const puntuacion = sistemaRanking.guardarResultado(nombre.trim(), estadisticas);
+                        mostrarMensaje(`🎯 ¡Registrado en el ranking con ${puntuacion} puntos!`, true);
+                    }
+                }, 1000);
+            }
+            
+            const estadisticasTexto = `
+📊 ESTADÍSTICAS FINALES:
+
+• Cerraduras: ${cerradurasCompletadas}/9
+• Errores: ${erroresTotales}
+• Tiempo: ${tiempoMinutos} minutos  
+• Retos Insomne: ${puntajeInsomne}
+• Dificultad: ${dificultadSeleccionada.toUpperCase()}
+• Tasa éxito: ${(tasaExito * 100).toFixed(1)}%
+
+🏆 ${estadisticas.clasificacion}
+            `;
+            
+            const modal = document.createElement('div');
+            modal.className = 'modal-estadisticas';
+            modal.innerHTML = `
+                <div class="contenido-estadisticas">
+                    <h3>👁️ JOURNEY COMPLETE 👁️</h3>
+                    <pre>${estadisticasTexto}</pre>
+                    <div class="controles-estadisticas">
+                        <button class="btn" onclick="sistemaRanking.mostrarRanking()">Ver Ranking</button>
+                        <button class="btn" onclick="this.parentElement.parentElement.remove()">Cerrar</button>
+                    </div>
+                </div>
+            `;
+            document.body.appendChild(modal);
+        }
+
+        function clasificarJugador(tasaExito, tiempo) {
+            if (tasaExito > 0.8 && tiempo < 1800000) {
+                return "🌟 INSOMNE LEGENDARIO - Dominas la noche";
+            } else if (tasaExito > 0.6) {
+                return "🔍 VIGILANTE NOCTURNO - Ojo agudo en la oscuridad";
+            } else {
+                return "😴 APRENDIZ DESVELADO - La noche aún te guarda secretos";
+            }
+        }
+
+        function actualizarPistas() {
+            const pistasList = document.getElementById('pistasList');
+            pistasList.innerHTML = '';
+            
+            Object.values(pistas).forEach(pista => {
+                const div = document.createElement('div');
+                div.className = 'pista';
+                div.textContent = pista;
+                pistasList.appendChild(div);
+            });
+            
+            if (Object.keys(pistas).length === 0) {
+                pistasList.innerHTML = '<div class="pista">No hay pistas aún</div>';
+            }
+        }
+
+        function actualizarErrores() {
+            const erroresContainer = document.getElementById('erroresContainer');
+            const errores = erroresContainer.querySelectorAll('.error');
+            
+            errores.forEach((error, index) => {
+                if (index < erroresTotales) {
+                    error.classList.add('activo');
+                } else {
+                    error.classList.remove('activo');
+                }
+            });
+        }
+
+        function mostrarMensaje(texto, esExito) {
+            const messageDiv = document.getElementById('resultMessage');
+            messageDiv.innerHTML = `<div class="message ${esExito ? 'success' : ''}">${texto}</div>`;
+            
+            setTimeout(() => {
+                messageDiv.innerHTML = '';
+            }, 3000);
+        }
+
+        function mostrarMensajeSecreto(texto) {
+            const mensajeDiv = document.getElementById('resultMessage');
+            mensajeDiv.innerHTML = `<div class="message success" style="border-color: #ff00ff; background: #330033; color: #ff00ff; white-space: pre-line;">${texto}</div>`;
+            
+            setTimeout(() => {
+                mensajeDiv.innerHTML = '';
+            }, 5000);
+        }
+
+        // Funciones de minijuegos (placeholder)
+        function verificarMemoria(secuencia) { 
+            mostrarMensaje("🎁 ¡Minijuego completado! Recompensa obtenida", true);
+            document.querySelector('.modal-minijuego').remove();
+        }
+        
+        function verificarBinario(numero) {
+            const respuesta = document.getElementById('respuestaBinario').value;
+            if (parseInt(respuesta) === numero) {
+                mostrarMensaje("🎁 ¡Traducción correcta! Código secreto desbloqueado", true);
+            } else {
+                mostrarMensaje("❌ Incorrecto, pero el Insomne te da otra oportunidad", false);
+            }
+            document.querySelector('.modal-minijuego').remove();
+        }
+        
+        function verificarAcertijoRapido() {
+            const respuesta = document.getElementById('respuestaAcertijo').value.trim().toUpperCase();
+            if (respuesta === window.acertijoActual.respuesta) {
+                mostrarMensaje("🎁 ¡Acertijo resuelto! Fragmento de historia obtenido", true);
+            } else {
+                mostrarMensaje("❌ El acertijo te supera... por ahora", false);
+            }
+            document.querySelector('.modal-minijuego').remove();
+        }
+
+        function crearMinijuegoLogica() {
+            return `
+                <div class="juego-logico">
+                    <p>Ordena los números del 1 al 8 haciendo clic en ellos:</p>
+                    <div class="secuencia-numeros" id="secuenciaNumeros">
+                        <div class="numero-secuencia" onclick="seleccionarNumero(5)">5</div>
+                        <div class="numero-secuencia" onclick="seleccionarNumero(2)">2</div>
+                        <div class="numero-secuencia" onclick="seleccionarNumero(8)">8</div>
+                        <div class="numero-secuencia" onclick="seleccionarNumero(1)">1</div>
+                        <div class="numero-secuencia" onclick="seleccionarNumero(7)">7</div>
+                        <div class="numero-secuencia" onclick="seleccionarNumero(4)">4</div>
+                        <div class="numero-secuencia" onclick="seleccionarNumero(6)">6</div>
+                        <div class="numero-secuencia" onclick="seleccionarNumero(3)">3</div>
+                    </div>
+                    <button class="btn" onclick="verificarSecuencia()">Verificar Orden</button>
+                    <button class="btn" onclick="reiniciarSecuencia()">Reiniciar</button>
+                </div>
+            `;
+        }
+
+        let numerosSeleccionados = [];
+        function seleccionarNumero(numero) {
+            if (!numerosSeleccionados.includes(numero)) {
+                numerosSeleccionados.push(numero);
+                const elemento = event.target;
+                elemento.classList.add('seleccionado');
+                
+                if (numerosSeleccionados.length === 8) {
+                    verificarSecuencia();
+                }
+            }
+        }
+
+        function reiniciarSecuencia() {
+            numerosSeleccionados = [];
+            document.querySelectorAll('.numero-secuencia').forEach(el => {
+                el.classList.remove('seleccionado');
+            });
+        }
+
+        function verificarSecuencia() {
+            const secuenciaCorrecta = JSON.stringify([1,2,3,4,5,6,7,8]);
+            const secuenciaUsuario = JSON.stringify(numerosSeleccionados);
+            
+            if (secuenciaUsuario === secuenciaCorrecta) {
+                completedLocks.add(7);
+                pistas[7] = cerraduras[7].pista;
+                mostrarMensaje("¡Correcto! Pista obtenida: " + cerraduras[7].pista, true);
+                actualizarPistas();
+                setTimeout(() => {
+                    mostrarSiguienteCerradura();
+                }, 2000);
+            } else {
+                erroresTotales++;
+                actualizarErrores();
+                const insulto = cerraduras[7].insultos[Math.floor(Math.random() * cerraduras[7].insultos.length)];
+                mostrarMensaje(`❌ ${insulto}`, false);
+                reiniciarSecuencia();
+                
+                if (erroresTotales >= MAX_ERRORES) {
+                    setTimeout(() => {
+                        activarSalaTrampaMejorada();
+                    }, 2000);
+                }
+            }
+        }
+
+        // Iniciar el juego cuando se carga la página
+        document.addEventListener('DOMContentLoaded', iniciarJuego);
+    </script>
+</body>
+</html>
